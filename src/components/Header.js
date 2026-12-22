@@ -1,18 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import NavLink from "./NavLink";
+import MobileMenu from "./MobileMenu";
+import { mainLinks } from "./links";
 import { admin } from "@/data/sample";
-
-const links = [
-  { href: "/", label: "Overview" },
-  { href: "/users", label: "Users" },
-  { href: "/transactions", label: "Transactions" },
-];
 
 export default function Header() {
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <Link href="/">
+      <Link href="/" data-behind-menu>
         <Image
           src="/blink-logo.png"
           alt="Blink"
@@ -23,8 +19,8 @@ export default function Header() {
           className="h-auto w-[124px]"
         />
       </Link>
-      <nav aria-label="Main" className="flex flex-wrap gap-1 rounded-[28px] bg-surface p-1.5">
-        {links.map((link) => (
+      <nav aria-label="Main" className="hidden desk:flex flex-wrap gap-1 rounded-[28px] bg-surface p-1.5">
+        {mainLinks.map((link) => (
           <NavLink
             key={link.href}
             href={link.href}
@@ -36,7 +32,10 @@ export default function Header() {
           </NavLink>
         ))}
       </nav>
-      <div className="rounded-full bg-surface px-[18px] py-3 font-semibold">{admin.name}</div>
+      <div className="hidden rounded-full bg-surface px-[18px] py-3 font-semibold desk:block">
+        {admin.name}
+      </div>
+      <MobileMenu />
     </header>
   );
 }

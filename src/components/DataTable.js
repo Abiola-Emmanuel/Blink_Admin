@@ -16,7 +16,7 @@ const statusColors = {
 };
 
 const smallControl =
-  "min-h-9 rounded-full border border-field px-3 font-semibold disabled:cursor-not-allowed disabled:opacity-50";
+  "min-h-9 max-desk:min-h-11 rounded-full border border-field px-3 font-semibold disabled:cursor-not-allowed disabled:opacity-50";
 
 function Cell({ column, row }) {
   const value = row[column.key];
@@ -78,17 +78,23 @@ export default function DataTable({ title, columns, rows, searchable = false }) 
             onChange={(event) => setQuery(event.target.value)}
             aria-label={`Search ${title.toLowerCase()}`}
             placeholder="Search"
-            className="min-h-11 rounded-xl border border-field px-3.5"
+            className="min-h-11 rounded-xl border border-field px-3.5 max-desk:w-full max-desk:text-base"
           />
         )}
       </div>
+      {/* On mobile each row becomes a small block of "label: value" lines.
+          The roles keep it a table for screen readers. */}
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left whitespace-nowrap">
-          <thead>
-            <tr>
+        <table
+          role="table"
+          className="w-full border-collapse text-left whitespace-nowrap max-desk:block max-desk:whitespace-normal"
+        >
+          <thead role="rowgroup" className="max-desk:sr-only">
+            <tr role="row">
               {columns.map((column) => (
                 <th
                   key={column.label}
+                  role="columnheader"
                   className="border-b border-line px-2 py-3 text-xs font-semibold text-muted"
                 >
                   {column.label}
@@ -96,19 +102,32 @@ export default function DataTable({ title, columns, rows, searchable = false }) 
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup" className="max-desk:block">
             {shown.map((row) => (
-              <tr key={row.id}>
+              <tr
+                key={row.id}
+                role="row"
+                className="max-desk:block max-desk:border-b max-desk:border-line max-desk:py-2"
+              >
                 {columns.map((column) => (
-                  <td key={column.label} className="border-b border-line px-2 py-3">
-                    <Cell column={column} row={row} />
+                  <td
+                    key={column.label}
+                    role="cell"
+                    className="border-line px-2 py-3 max-desk:flex max-desk:items-center max-desk:justify-between max-desk:gap-3 max-desk:px-0 max-desk:py-1.5 desk:border-b"
+                  >
+                    <span aria-hidden="true" className="shrink-0 text-xs text-muted desk:hidden">
+                      {column.label}
+                    </span>
+                    <div className="min-w-0 wrap-anywhere max-desk:text-right">
+                      <Cell column={column} row={row} />
+                    </div>
                   </td>
                 ))}
               </tr>
             ))}
             {shown.length === 0 && (
-              <tr>
-                <td colSpan={columns.length} className="px-2 py-3 text-muted">
+              <tr role="row" className="max-desk:block">
+                <td role="cell" colSpan={columns.length} className="px-2 py-3 text-muted max-desk:block">
                   Nothing found.
                 </td>
               </tr>

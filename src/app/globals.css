@@ -16,6 +16,8 @@
   --color-warning: #8a5300;
   --color-danger: #b42318;
   --font-sans: var(--font-jakarta);
+  /* desk: applies from 769px; max-desk: applies to mobile (768px and below). */
+  --breakpoint-desk: 769px;
 }
 
 :root {

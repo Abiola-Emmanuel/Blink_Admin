@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Pressable } from "./animations";
 
-const inputStyle = "min-h-11 w-full rounded-xl border border-field px-3.5 font-normal";
+const inputStyle = "min-h-11 w-full rounded-xl border border-field px-3.5 font-normal max-desk:text-base";
 
 // A form that looks real but sends nothing yet.
 export default function SampleForm({ fields, submitLabel }) {

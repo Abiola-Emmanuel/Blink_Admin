@@ -33,7 +33,7 @@ export default function OverviewPage() {
         </Pressable>
       </PageHeader>
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 desk:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
         {statCards.map((card, index) => (
           <FadeUp key={card.label} delay={index * 0.06}>
             <HoverLift

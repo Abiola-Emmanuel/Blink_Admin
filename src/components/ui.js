@@ -5,7 +5,7 @@ export function PageHeader({ title, subtitle, children }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 className="text-[32px] font-semibold">{title}</h1>
+        <h1 className="text-[26px] font-semibold desk:text-[32px]">{title}</h1>
         <p className="mt-1 text-muted">{subtitle}</p>
       </div>
       {children}
