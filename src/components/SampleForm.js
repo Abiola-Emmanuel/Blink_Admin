@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Pressable } from "./animations";
 
 const inputStyle = "min-h-11 w-full rounded-xl border border-field px-3.5 font-normal";
 
@@ -49,12 +50,14 @@ export default function SampleForm({ fields, submitLabel }) {
           </label>
         ),
       )}
-      <button
-        type="submit"
-        className="min-h-11 self-start rounded-full bg-primary px-5 font-semibold text-surface"
-      >
-        {submitLabel}
-      </button>
+      <Pressable className="self-start">
+        <button
+          type="submit"
+          className="min-h-11 rounded-full bg-primary px-5 font-semibold text-surface"
+        >
+          {submitLabel}
+        </button>
+      </Pressable>
       <p role="status" className="text-muted">
         {sent ? "Nothing was sent: the API is not connected yet." : ""}
       </p>

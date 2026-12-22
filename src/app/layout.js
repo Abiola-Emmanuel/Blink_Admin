@@ -1,4 +1,5 @@
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { MotionSettings } from "@/components/animations";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import "./globals.css";
@@ -18,11 +19,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${jakarta.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col gap-5 px-6 py-5">
-        <Header />
-        <div className="flex flex-1 flex-col gap-5 lg:flex-row">
-          <Sidebar />
-          <main className="flex min-w-0 flex-1 flex-col gap-4">{children}</main>
-        </div>
+        <MotionSettings>
+          <Header />
+          <div className="flex flex-1 flex-col gap-5 lg:flex-row">
+            <Sidebar />
+            <main className="flex min-w-0 flex-1 flex-col gap-4">{children}</main>
+          </div>
+        </MotionSettings>
       </body>
     </html>
   );

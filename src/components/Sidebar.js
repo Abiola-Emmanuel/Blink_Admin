@@ -28,13 +28,15 @@ export default function Sidebar() {
   return (
     <nav
       aria-label="More"
-      className="flex flex-wrap gap-2 rounded-3xl bg-surface p-2 lg:w-[180px] lg:shrink-0 lg:flex-col lg:flex-nowrap"
+      className="flex flex-wrap gap-2 rounded-3xl bg-surface p-2 lg:w-45 lg:shrink-0 lg:flex-col lg:flex-nowrap"
     >
       {links.map((link) => (
         <NavLink
           key={link.href}
           href={link.href}
-          className="flex items-center gap-3 rounded-[14px] px-3.5 py-3 font-semibold"
+          menu="side"
+          radius={14}
+          className="flex items-center gap-3 px-3.5 py-3 font-semibold"
         >
           <svg
             aria-hidden="true"

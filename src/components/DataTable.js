@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { HoverLift } from "./animations";
 import { naira } from "@/lib/format";
 
 const statusColors = {
@@ -67,7 +68,7 @@ export default function DataTable({ title, columns, rows, searchable = false }) 
     : rows;
 
   return (
-    <section className="min-w-0 rounded-[18px] bg-surface p-5">
+    <HoverLift as="section" className="min-w-0 rounded-[18px] bg-surface p-5">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">{title}</h2>
         {searchable && (
@@ -115,6 +116,6 @@ export default function DataTable({ title, columns, rows, searchable = false }) 
           </tbody>
         </table>
       </div>
-    </section>
+    </HoverLift>
   );
 }

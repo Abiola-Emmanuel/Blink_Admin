@@ -1,14 +1,16 @@
 import Link from "next/link";
+import * as motion from "motion/react-client";
+import { CountUp, FadeUp, HoverLift, Pressable } from "@/components/animations";
 import DataTable from "@/components/DataTable";
 import { Card, PageHeader } from "@/components/ui";
 import { admin, dailyVolume, stats, tickets, transactions } from "@/data/sample";
-import { count, naira, shortNaira } from "@/lib/format";
+import { naira } from "@/lib/format";
 
 const statCards = [
-  { label: "Transaction volume", value: shortNaira(stats.transactionVolume), highlight: true },
-  { label: "Total users", value: count(stats.totalUsers) },
-  { label: "Transactions", value: count(stats.transactions) },
-  { label: "Open tickets", value: count(stats.openTickets) },
+  { label: "Transaction volume", value: stats.transactionVolume, format: "shortNaira", highlight: true },
+  { label: "Total users", value: stats.totalUsers, format: "count" },
+  { label: "Transactions", value: stats.transactions, format: "count" },
+  { label: "Open tickets", value: stats.openTickets, format: "count" },
 ];
 
 export default function OverviewPage() {
@@ -21,23 +23,28 @@ export default function OverviewPage() {
         title={`Good morning, ${admin.name}`}
         subtitle="Here is what is happening on Blink. Figures are samples."
       >
-        <Link
-          href="/users#add-user"
-          className="flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-surface"
-        >
-          Add user
-        </Link>
+        <Pressable>
+          <Link
+            href="/users#add-user"
+            className="flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-surface"
+          >
+            Add user
+          </Link>
+        </Pressable>
       </PageHeader>
 
       <section className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-        {statCards.map((card) => (
-          <div
-            key={card.label}
-            className={`rounded-[18px] p-5 ${card.highlight ? "bg-primary text-surface" : "bg-surface"}`}
-          >
-            {card.label}
-            <div className="mt-4 text-[32px] font-bold">{card.value}</div>
-          </div>
+        {statCards.map((card, index) => (
+          <FadeUp key={card.label} delay={index * 0.06}>
+            <HoverLift
+              className={`rounded-[18px] p-5 ${card.highlight ? "bg-primary text-surface" : "bg-surface"}`}
+            >
+              {card.label}
+              <div className="mt-4 text-[32px] font-bold">
+                <CountUp value={card.value} format={card.format} />
+              </div>
+            </HoverLift>
+          </FadeUp>
         ))}
       </section>
 
@@ -50,12 +57,15 @@ export default function OverviewPage() {
               .join(", ")}`}
             className="grid h-37.5 grid-cols-7 items-end gap-2 sm:gap-5"
           >
-            {dailyVolume.map((item) => (
-              <div
+            {dailyVolume.map((item, index) => (
+              <motion.div
                 key={item.day}
+                initial={{ scaleY: 0 }}
+                animate={{ scaleY: 1 }}
+                transition={{ duration: 0.4, ease: "easeOut", delay: index * 0.015 }}
                 title={naira(item.amount)}
                 className={`rounded-lg ${item.amount === highest ? "bg-primary" : "bg-ink"}`}
-                style={{ height: `${(item.amount / highest) * 100}%` }}
+                style={{ height: `${(item.amount / highest) * 100}%`, originY: 1 }}
               />
             ))}
           </div>

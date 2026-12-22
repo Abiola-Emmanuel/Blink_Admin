@@ -25,7 +25,13 @@ export default function Header() {
       </Link>
       <nav aria-label="Main" className="flex flex-wrap gap-1 rounded-[28px] bg-surface p-1.5">
         {links.map((link) => (
-          <NavLink key={link.href} href={link.href} className="rounded-full px-[18px] py-3">
+          <NavLink
+            key={link.href}
+            href={link.href}
+            menu="top"
+            radius={999}
+            className="px-[18px] py-3"
+          >
             {link.label}
           </NavLink>
         ))}
