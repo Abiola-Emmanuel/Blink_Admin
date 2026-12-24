@@ -4,7 +4,6 @@ import NavLink from "./NavLink";
 import LogoutButton from "./LogoutButton";
 import MobileMenu from "./MobileMenu";
 import { mainLinks } from "./links";
-import { admin } from "@/data/sample";
 
 export default function Header() {
   return (
@@ -34,7 +33,7 @@ export default function Header() {
         ))}
       </nav>
       <div className="hidden items-center gap-2 desk:flex">
-        <div className="rounded-full bg-surface px-[18px] py-3 font-semibold">{admin.name}</div>
+        <div className="rounded-full bg-surface px-[18px] py-3 font-semibold">Admin</div>
         <LogoutButton look="header" />
       </div>
       <MobileMenu />

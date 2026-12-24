@@ -1,25 +1,16 @@
-import DataTable from "@/components/DataTable";
+import SupportTickets from "@/components/SupportTickets";
 import { PageHeader } from "@/components/ui";
-import { tickets } from "@/data/sample";
 
 export const metadata = { title: "Support" };
+
+// Seconds the hosting may let this page run: a little over the 60 in adminApi.js.
+export const maxDuration = 65;
 
 export default function SupportPage() {
   return (
     <>
-      <PageHeader title="Support" subtitle="Tickets raised by customers. These are samples." />
-      <DataTable
-        title="Support tickets"
-        searchable
-        rows={tickets}
-        columns={[
-          { key: "id", label: "Ticket" },
-          { key: "subject", label: "Subject" },
-          { key: "customer", label: "Customer" },
-          { key: "status", label: "Status", type: "status" },
-          { key: "id", label: "Change status", type: "ticketStatus" },
-        ]}
-      />
+      <PageHeader title="Support" subtitle="Tickets raised by customers." />
+      <SupportTickets />
     </>
   );
 }

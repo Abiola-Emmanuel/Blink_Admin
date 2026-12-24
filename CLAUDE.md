@@ -35,11 +35,39 @@ For GET requests use `adminGet(path)` in `src/lib/adminApi.js` (server only). It
 - Used: `_id`, `firstName`, `lastName`, `email`, `isSuspended` (true means suspended).
 - Not used: `defaultGeoLocation` and `currentGeoLocation` (`type`, `coordinates`), `rating` (`count`, `average`), `accountSettings` (`showOnlineStatus`, `pushNotifications`, `emailNotifications`, `isPrivateProfile`), `bankDetails` (`isVerified`), `tierUpgrade` (`status`, `documents`), `interests`, `profilePicture`, `phone`, `emailVerificationStatus`, `phoneVerificationStatus`, `resetPasswordCode`, `resetPasswordExpires`, `communities`, `savedListings`, `password`, `badge`, `role`, `blockedUsers`, `createdAt`, `__v`, and sometimes `blinkTag` and `bio`.
 
+`GET /overview` returns `{ status, stats }`. All used, on the Overview cards:
+- `stats.users`: `total`, `suspended`
+- `stats.transactions`: `totalCount`, `totalVolume`, `totalCommission`
+- `stats.listings`: `active`, `sold`
+- `stats.reports`: `pending`
+
+It has no daily figures, so the chart counts transactions per day from `GET /transactions`.
+
+`GET /transactions` returns `{ status, transactions: [...] }`. Fields of each transaction:
+- Used: `_id`, `paystackReference`, `listing.title`, `buyer` and `seller` (`firstName`, `lastName`), `amount`, `status`, `createdAt`.
+- Not used: `buyer` and `seller` (`_id`, `email`), `listing` (`_id`, `price`), `platformFee`, `sellerEarnings`, `paymentMethod`, `__v`.
+- `buyer`, `seller` or `listing` may be missing if it was deleted: show "—".
+- Status values seen: `PENDING`. Colours are in `src/lib/transactions.js`; a status without one shows as plain text.
+
+`GET /support-tickets` returns `{ status, tickets: [...] }`. We show only how many there are (`src/components/SupportTickets.js`).
+
+`GET /settings` returns `{ status, settings }`:
+- Used: `commissionRate` (a percentage: 5 means 5%), `minimumPayout`, `maintenanceMode`, `updatedAt`.
+- Not used: `_id`, `__v`.
+
+Every response's own `status` is `"SUCCESS"`. Amounts are in naira, not kobo (confirmed by the owner). Show money with at most 2 decimal places, and dates in Africa/Lagos time (helpers in `src/lib/format.js`).
+
+Only GET routes are connected. Saving settings, ticket status, Add user, Create admin, Suspend and Delete are still switched off.
+
 Responses contain private fields such as `password`. On the server, copy only the fields a screen needs into new objects; never pass a raw response to a Client Component.
 
 In development only, Next.js's debugging data still sends the token and raw responses to the browser that opened the page. The production build does not (tested). So don't share dev-mode DevTools recordings, and don't host `next dev`. Don't set `reactDebugChannel: false`: it moves the same data into the HTML.
 
-Not yet known: the login error response, how long the token lasts, and the other routes' request bodies and response shapes. Ask; do not guess.
+Not yet known. Ask; do not guess:
+- The login error response, how long the token lasts, and the request bodies of the routes that change data.
+- Whether `GET /transactions` comes in pages. We saw only 3 items and no page fields. If it does, the Overview chart, "Recent transactions" and the Transactions page would be incomplete.
+- The fields of a support ticket and its status values: the list was empty.
+- Any transaction status other than `PENDING`.
 
 ## Login protection
 - `src/proxy.js` runs before every page. No `blink_admin_token` cookie (or an empty one) goes to `/login`; a GET for `/login` with the cookie goes to `/`. New pages are protected automatically.

@@ -3,10 +3,13 @@
 import { useState } from "react";
 import { Pressable } from "./animations";
 
-const inputStyle = "min-h-11 w-full rounded-xl border border-field px-3.5 font-normal max-desk:text-base";
+const inputStyle =
+  "min-h-11 w-full rounded-xl border border-field px-3.5 font-normal disabled:cursor-not-allowed disabled:bg-subtle max-desk:text-base";
 
-// A form that looks real but sends nothing yet.
-export default function SampleForm({ fields, submitLabel }) {
+// A form that looks real but sends nothing yet. With a `disabledReason`, nothing
+// in it can be changed or pressed, and the reason shows below the button.
+export default function SampleForm({ fields, submitLabel, disabledReason }) {
+  const disabled = Boolean(disabledReason);
   const [sent, setSent] = useState(false);
 
   function handleSubmit(event) {
@@ -29,6 +32,7 @@ export default function SampleForm({ fields, submitLabel }) {
             <input
               type="checkbox"
               name={field.name}
+              disabled={disabled}
               defaultChecked={field.defaultValue}
               className="size-5 accent-primary"
             />
@@ -40,6 +44,7 @@ export default function SampleForm({ fields, submitLabel }) {
             <input
               type={field.type ?? "text"}
               name={field.name}
+              disabled={disabled}
               defaultValue={field.defaultValue}
               step={field.step}
               min={field.min}
@@ -53,13 +58,14 @@ export default function SampleForm({ fields, submitLabel }) {
       <Pressable className="self-start">
         <button
           type="submit"
-          className="min-h-11 rounded-full bg-primary px-5 font-semibold text-surface"
+          disabled={disabled}
+          className="min-h-11 rounded-full bg-primary px-5 font-semibold text-surface disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitLabel}
         </button>
       </Pressable>
       <p role="status" className="text-muted">
-        {sent ? "Nothing was sent: the API is not connected yet." : ""}
+        {disabledReason ?? (sent ? "Nothing was sent: the API is not connected yet." : "")}
       </p>
     </form>
   );

@@ -67,7 +67,8 @@ export function CountUp({ value, format }) {
 
     const text = ref.current.firstChild;
     const show = (number) => {
-      text.nodeValue = formats[format](Math.round(number));
+      // Whole numbers while counting, then the exact value at the end.
+      text.nodeValue = formats[format](number === value ? value : Math.round(number));
     };
 
     show(0);
