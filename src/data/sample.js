@@ -30,14 +30,6 @@ export const transactions = [
   { id: "TXN-1037", customer: "Ada O.", amount: 6900, status: "Pending" },
 ];
 
-export const users = [
-  { id: "1", name: "Ada O.", email: "ada@example.com", status: "Active" },
-  { id: "2", name: "Tunde B.", email: "tunde@example.com", status: "Active" },
-  { id: "3", name: "Musa K.", email: "musa@example.com", status: "Suspended" },
-  { id: "4", name: "Femi D.", email: "femi@example.com", status: "Active" },
-  { id: "5", name: "Ngozi E.", email: "ngozi@example.com", status: "Active" },
-];
-
 export const tickets = [
   { id: "T-301", subject: "Payment not reflecting", customer: "Ada O.", status: "Open" },
   { id: "T-300", subject: "Cannot reset password", customer: "Musa K.", status: "In progress" },

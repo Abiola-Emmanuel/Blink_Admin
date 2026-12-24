@@ -18,13 +18,20 @@ const statusColors = {
 const smallControl =
   "min-h-9 max-desk:min-h-11 rounded-full border border-field px-3 font-semibold disabled:cursor-not-allowed disabled:opacity-50";
 
+// null means the backend didn't send an amount.
+function money(value) {
+  return value == null ? "—" : naira(value);
+}
+
 function Cell({ column, row }) {
   const value = row[column.key];
 
-  if (column.type === "money") return naira(value);
+  if (column.type === "money") return money(value);
 
   if (column.type === "status") {
-    return <span className={statusColors[value]}>● {value}</span>;
+    // A column can bring its own `colors`. A status without one is plain text.
+    const color = (column.colors ?? statusColors)[value];
+    return color ? <span className={color}>● {value}</span> : value;
   }
 
   // The controls below are switched off until the API is connected.
@@ -59,12 +66,33 @@ function Cell({ column, row }) {
   return value;
 }
 
+// What the search looks through. The hidden id behind the buttons is left out,
+// or typing "a" would match users for no reason anyone could see.
+function visibleText(row, columns) {
+  return columns
+    .filter((column) => column.type !== "userActions")
+    .map((column) => {
+      const value = row[column.key];
+      // So both "12500" and "12,500" find the same amount.
+      return column.type === "money" ? `${value ?? ""} ${money(value)}` : value;
+    })
+    .join(" ")
+    .toLowerCase();
+}
+
 // A card with a table inside and, if `searchable`, a box that filters the rows.
-export default function DataTable({ title, columns, rows, searchable = false }) {
+// `emptyMessage` shows when there are no rows at all.
+export default function DataTable({
+  title,
+  columns,
+  rows,
+  searchable = false,
+  emptyMessage = "Nothing found.",
+}) {
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const shown = needle
-    ? rows.filter((row) => Object.values(row).join(" ").toLowerCase().includes(needle))
+    ? rows.filter((row) => visibleText(row, columns).includes(needle))
     : rows;
 
   return (
@@ -103,9 +131,9 @@ export default function DataTable({ title, columns, rows, searchable = false }) 
             </tr>
           </thead>
           <tbody role="rowgroup" className="max-desk:block">
-            {shown.map((row) => (
+            {shown.map((row, index) => (
               <tr
-                key={row.id}
+                key={row.id || index}
                 role="row"
                 className="max-desk:block max-desk:border-b max-desk:border-line max-desk:py-2"
               >
@@ -118,7 +146,9 @@ export default function DataTable({ title, columns, rows, searchable = false }) 
                     <span aria-hidden="true" className="shrink-0 text-xs text-muted desk:hidden">
                       {column.label}
                     </span>
-                    <div className="min-w-0 wrap-anywhere max-desk:text-right">
+                    <div
+                      className={`min-w-0 wrap-anywhere max-desk:text-right ${column.wrap ? "desk:min-w-40 desk:whitespace-normal" : ""}`}
+                    >
                       <Cell column={column} row={row} />
                     </div>
                   </td>
@@ -128,7 +158,7 @@ export default function DataTable({ title, columns, rows, searchable = false }) 
             {shown.length === 0 && (
               <tr role="row" className="max-desk:block">
                 <td role="cell" colSpan={columns.length} className="px-2 py-3 text-muted max-desk:block">
-                  Nothing found.
+                  {rows.length === 0 ? emptyMessage : "Nothing found."}
                 </td>
               </tr>
             )}

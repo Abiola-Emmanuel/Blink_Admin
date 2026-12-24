@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, stagger, useReducedMotion } from "motion/react";
 import { HiOutlineBars3, HiOutlineXMark } from "react-icons/hi2";
+import LogoutButton from "./LogoutButton";
 import { Icon, mainLinks, moreLinks } from "./links";
 
 const links = [...mainLinks, ...moreLinks];
@@ -136,7 +137,7 @@ export default function MobileMenu() {
             initial="closed"
             animate="open"
             exit="closed"
-            className="fixed inset-0 z-40 overflow-x-hidden overflow-y-auto overscroll-contain bg-primary px-6 pt-24 pb-8"
+            className="fixed inset-0 z-40 flex flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-primary px-6 pt-24 pb-8"
           >
             <ul className="flex flex-col gap-2">
               {links.map((link) => {
@@ -158,6 +159,10 @@ export default function MobileMenu() {
                 );
               })}
             </ul>
+            {/* mt-auto pushes it to the bottom of the screen. */}
+            <motion.div variants={reduced ? undefined : linkVariants} className="mt-auto pt-6">
+              <LogoutButton look="menu" />
+            </motion.div>
           </motion.nav>
         )}
       </AnimatePresence>
