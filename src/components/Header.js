@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import NavLink from "./NavLink";
+import LogoutButton from "./LogoutButton";
 import MobileMenu from "./MobileMenu";
 import { mainLinks } from "./links";
 import { admin } from "@/data/sample";
@@ -32,8 +33,9 @@ export default function Header() {
           </NavLink>
         ))}
       </nav>
-      <div className="hidden rounded-full bg-surface px-[18px] py-3 font-semibold desk:block">
-        {admin.name}
+      <div className="hidden items-center gap-2 desk:flex">
+        <div className="rounded-full bg-surface px-[18px] py-3 font-semibold">{admin.name}</div>
+        <LogoutButton look="header" />
       </div>
       <MobileMenu />
     </header>
