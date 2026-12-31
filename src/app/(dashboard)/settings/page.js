@@ -32,9 +32,9 @@ async function PlatformSettings() {
 
   // The form runs in the browser, so pass on only these three settings.
   return (
-    <Card title={TITLE}>
-      <p className="mb-4 text-muted">Last updated: {lagosDate(settings.updatedAt)}</p>
+    <Card>
       <SettingsForm
+        updated={lagosDate(settings.updatedAt)}
         settings={{
           commissionRate: numberOrNull(settings.commissionRate),
           minimumPayout: twoDecimals(numberOrNull(settings.minimumPayout)),
@@ -57,11 +57,14 @@ function twoDecimals(value) {
 
 function Loading() {
   return (
-    <Card title={TITLE}>
+    <Card>
       <p role="status" className="sr-only">Loading settings...</p>
-      <div aria-hidden="true" className="flex max-w-md flex-col gap-4">
-        {[1, 2, 3].map((bar) => (
-          <div key={bar} className="h-11 animate-pulse rounded-xl bg-line motion-reduce:animate-none" />
+      <div aria-hidden="true">
+        {[1, 2, 3, 4].map((row) => (
+          <div key={row} className="flex flex-col gap-3 border-b border-line py-5 first:pt-1 last:border-0 last:pb-0 desk:flex-row desk:justify-between">
+            <div className="h-11 w-60 animate-pulse rounded-xl bg-line motion-reduce:animate-none" />
+            <div className="h-11 w-full animate-pulse rounded-xl bg-line motion-reduce:animate-none desk:w-70" />
+          </div>
         ))}
       </div>
     </Card>

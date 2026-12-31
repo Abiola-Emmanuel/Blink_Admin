@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { failureLine, toOutcome, UNCONFIRMED } from "./adminResult.js";
 import { readNewUser } from "./newUser.js";
-import { checkSettings, readEdits } from "./settings.js";
+import { checkSettings, hasEdits, readEdits } from "./settings.js";
 import { findChangeableUser, isSameEmail, USER_GONE } from "./userChecks.js";
 
 const http = (status, message) => ({ error: "http", status, message });
@@ -82,6 +82,17 @@ test("only settings that changed are sent, and only good values", () => {
   assert.deepEqual(checkSettings({ minimumPayout: 0.29, _id: "x" }).changes, { minimumPayout: 0.29 });
   for (const bad of [null, "text", {}, { commissionRate: "5" }, { maintenanceMode: "yes" }, { minimumPayout: null }]) {
     assert.ok(checkSettings(bad).error);
+  }
+});
+
+test("Save turns on only when something is different", () => {
+  const now = { commissionRate: 5, minimumPayout: 1000.5, maintenanceMode: false };
+
+  for (const same of [{}, { commissionRate: "5" }, { minimumPayout: "1000.50" }, { maintenanceMode: false }]) {
+    assert.equal(hasEdits(same, now), false);
+  }
+  for (const different of [{ commissionRate: "6" }, { commissionRate: "" }, { commissionRate: "101" }, { maintenanceMode: true }]) {
+    assert.equal(hasEdits(different, now), true);
   }
 });
 
