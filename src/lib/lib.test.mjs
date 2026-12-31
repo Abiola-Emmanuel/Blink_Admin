@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { failureLine, toOutcome, UNCONFIRMED } from "./adminResult.js";
 import { readNewUser } from "./newUser.js";
+import { findChangeableUser, USER_GONE } from "./userChecks.js";
 
 const http = (status, message) => ({ error: "http", status, message });
 
@@ -55,4 +56,14 @@ test("the terminal line says what failed, without secrets or ids", () => {
   assert.doesNotMatch(line(http(500), "bad TOKEN"), /bad/);
   assert.doesNotMatch(line(http(500), "x".repeat(300)), /xxx/);
   assert.match(line(http(404), undefined, "/users/abc123/suspend"), /POST \/users\/:userId\/suspend \|/);
+});
+
+test("only a user who still exists and has the role USER can be changed", () => {
+  const users = [{ _id: "1", role: "USER" }, { _id: "2", role: "ADMIN" }, { _id: "3" }, { _id: "4", role: "user" }, { role: "USER" }, null];
+  const find = (id) => findChangeableUser({ data: { users } }, id);
+
+  assert.equal(find("1").user, users[0]);
+  for (const id of ["2", "3", "4"]) assert.match(find(id).error, /Only regular users/);
+  for (const id of ["9", "", undefined, { _id: "1" }]) assert.equal(find(id).error, USER_GONE);
+  assert.match(findChangeableUser({ error: "timeout" }, "1").error, /nothing was changed/);
 });

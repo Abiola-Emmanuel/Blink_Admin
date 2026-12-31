@@ -1,15 +1,17 @@
 import { Suspense } from "react";
 import AddUserForm from "@/components/AddUserForm";
-import DataTable from "@/components/DataTable";
 import LoadError from "@/components/LoadError";
 import TableSkeleton from "@/components/TableSkeleton";
+import UsersTable from "@/components/UsersTable";
 import { Card, PageHeader } from "@/components/ui";
 import { adminGet } from "@/lib/adminApi";
+import { isRegularUser } from "@/lib/userChecks";
 
 export const metadata = { title: "Users" };
 
-// Seconds the hosting may let this page run: a little over the 60 in adminApi.js.
-export const maxDuration = 65;
+// Seconds the hosting may let this page run. Suspend asks the backend twice, and
+// each may take the 60 in adminApi.js.
+export const maxDuration = 125;
 
 const TITLE = "All users";
 const columns = [
@@ -25,7 +27,7 @@ export default function UsersPage() {
       <PageHeader title="Users" subtitle="Everyone with a Blink account." />
       {/* The rest of the page shows at once; the skeleton holds the table's place. */}
       <Suspense fallback={<TableSkeleton title={TITLE} columns={columns} />}>
-        <UsersTable />
+        <Users />
       </Suspense>
       <Card title="Add user" id="add-user">
         <AddUserForm />
@@ -34,12 +36,12 @@ export default function UsersPage() {
   );
 }
 
-async function UsersTable() {
+async function Users() {
   const { data } = await adminGet("/users");
   if (!Array.isArray(data?.users)) return <LoadError title={TITLE} what="the users" />;
 
   return (
-    <DataTable
+    <UsersTable
       title={TITLE}
       searchable
       emptyMessage="No users yet."
@@ -49,7 +51,7 @@ async function UsersTable() {
   );
 }
 
-// DataTable runs in the browser, and the backend also sends private fields such
+// UsersTable runs in the browser, and the backend also sends private fields such
 // as password. So copy only what the table shows; never pass `user` itself on.
 function toRow(user) {
   const name = [text(user?.firstName), text(user?.lastName)].filter(Boolean).join(" ");
@@ -58,6 +60,7 @@ function toRow(user) {
     name: name || "—",
     email: text(user?.email) || "—",
     status: user?.isSuspended === true ? "Suspended" : "Active",
+    canChange: isRegularUser(user) && Boolean(text(user._id)),
   };
 }
 
