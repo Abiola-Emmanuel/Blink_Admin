@@ -1,4 +1,4 @@
-// The six pages and their icons, shared by the sidebar and the mobile menu.
+// The pages and their icons, shared by the sidebar and the mobile menu.
 
 export const links = [
   {
@@ -25,11 +25,6 @@ export const links = [
     href: "/support",
     label: "Support",
     icon: <path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z" />,
-  },
-  {
-    href: "/admins",
-    label: "Admins",
-    icon: <path d="M12 3l8 3v5c0 5-3.500 8-8 10-4.500-2-8-5-8-10V6z" />,
   },
   {
     href: "/settings",
