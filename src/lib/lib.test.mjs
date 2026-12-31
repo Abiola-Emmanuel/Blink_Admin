@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { failureLine, toOutcome, UNCONFIRMED } from "./adminResult.js";
 import { readNewUser } from "./newUser.js";
 import { checkSettings, readEdits } from "./settings.js";
-import { findChangeableUser, USER_GONE } from "./userChecks.js";
+import { findChangeableUser, isSameEmail, USER_GONE } from "./userChecks.js";
 
 const http = (status, message) => ({ error: "http", status, message });
 
@@ -83,4 +83,10 @@ test("only settings that changed are sent, and only good values", () => {
   for (const bad of [null, "text", {}, { commissionRate: "5" }, { maintenanceMode: "yes" }, { minimumPayout: null }]) {
     assert.ok(checkSettings(bad).error);
   }
+});
+
+test("deleting needs the user's own email", () => {
+  assert.ok(isSameEmail(" ADA@x.com ", "Ada@x.com"));
+  for (const typed of ["", "ada@x.co", undefined, null]) assert.ok(!isSameEmail(typed, "ada@x.com"));
+  for (const email of ["", " ", undefined]) assert.ok(!isSameEmail(email, email));
 });

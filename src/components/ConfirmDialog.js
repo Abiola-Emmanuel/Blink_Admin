@@ -8,8 +8,17 @@ const button =
 
 // Asks "are you sure?" in the browser's own <dialog>, which keeps the keyboard
 // inside. Show it only while asking, and remove it after the answer: it confirms
-// only once. While `busy` it can't be closed.
-export default function ConfirmDialog({ title, confirmLabel, busy, onConfirm, onCancel, children }) {
+// only once. While `busy` it can't be closed; while `blocked` it can't be confirmed.
+export default function ConfirmDialog({
+  title,
+  confirmLabel,
+  busy,
+  blocked = false,
+  danger = false,
+  onConfirm,
+  onCancel,
+  children,
+}) {
   const dialog = useRef(null);
   const cancelButton = useRef(null);
   const confirmed = useRef(false);
@@ -67,7 +76,12 @@ export default function ConfirmDialog({ title, confirmLabel, busy, onConfirm, on
             </button>
           </Pressable>
           <Pressable>
-            <button type="submit" aria-disabled={busy} className={`${button} bg-primary text-surface`}>
+            <button
+              type="submit"
+              disabled={blocked}
+              aria-disabled={busy}
+              className={`${button} text-surface disabled:cursor-not-allowed disabled:opacity-50 ${danger ? "bg-danger" : "bg-primary"}`}
+            >
               {busy ? "Please wait..." : confirmLabel}
             </button>
           </Pressable>

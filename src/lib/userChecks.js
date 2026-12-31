@@ -16,3 +16,10 @@ export function findChangeableUser(result, userId) {
 export function isRegularUser(user) {
   return user?.role === "USER";
 }
+
+// To delete a user, the admin types their email. Capitals and outer spaces
+// don't matter. A user without an email never matches.
+export function isSameEmail(typed, email) {
+  if (typeof typed !== "string" || typeof email !== "string" || !email.trim()) return false;
+  return typed.trim().toLowerCase() === email.trim().toLowerCase();
+}

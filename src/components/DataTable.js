@@ -48,8 +48,13 @@ function Cell({ column, row, onUserAction }) {
         >
           {action === "suspend" ? "Suspend" : "Unsuspend"}
         </button>
-        {/* Switched off until it is connected. */}
-        <button type="button" disabled className={`${smallControl} text-danger`}>
+        <button
+          type="button"
+          disabled={!row.canDelete}
+          onClick={() => onUserAction("delete", row)}
+          aria-label={`Delete ${row.name}`}
+          className={`${smallControl} text-danger`}
+        >
           Delete
         </button>
       </div>

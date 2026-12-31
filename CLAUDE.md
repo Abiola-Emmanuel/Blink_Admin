@@ -43,11 +43,12 @@ To change data, use `adminAction(method, path, body)` in the same file, only fro
 - Used: `_id`, `firstName`, `lastName`, `email`, `isSuspended` (true means suspended), `role` (see Changing a user).
 - Not used: `defaultGeoLocation` and `currentGeoLocation` (`type`, `coordinates`), `rating` (`count`, `average`), `accountSettings` (`showOnlineStatus`, `pushNotifications`, `emailNotifications`, `isPrivateProfile`), `bankDetails` (`isVerified`), `tierUpgrade` (`status`, `documents`), `interests`, `profilePicture`, `phone`, `emailVerificationStatus`, `phoneVerificationStatus`, `resetPasswordCode`, `resetPasswordExpires`, `communities`, `savedListings`, `password`, `badge`, `blockedUsers`, `createdAt`, `__v`, and sometimes `blinkTag` and `bio`.
 
-Changing a user (`src/components/UsersTable.js`, `setSuspended` in `src/app/(dashboard)/users/actions.js`):
+Changing a user (`src/components/UsersTable.js`, `setSuspended` and `deleteUser` in `src/app/(dashboard)/users/actions.js`):
 - Only users whose `role` is exactly `"USER"` can be suspended or deleted (the owner's rule: admins may be in the list). The server checks this in a fresh `GET /users` before every change (`findChangeableUser` in `src/lib/userChecks.js`); the browser only hides the buttons.
 - If that check fails, nothing is sent. If the user is gone, or the backend answers 404, say the user no longer exists.
 - `PATCH /users/:userId/suspend` has no body and toggles, so send it only if the user isn't already in the state the admin asked for. Another admin could still change the user in the moment between the check and the request; only a backend change can fix that.
-- Ask first with `src/components/ConfirmDialog.js`.
+- `DELETE /users/:userId` has no body. The admin types the user's email to confirm, and the server compares it with the fresh one (`isSameEmail`). A user without an email can't be deleted here.
+- Ask first with `src/components/ConfirmDialog.js`. It holds its own `<form>`, so never put it inside another one.
 
 `POST /users` takes `firstName`, `lastName`, `email`, `phone` and `password`, all strings. It also accepts `role`, which defaults to `"USER"`: never send it or show it in the form. `readNewUser` in `src/lib/newUser.js` checks the form and copies only those five fields.
 
@@ -75,8 +76,7 @@ It has no daily figures, so the chart counts transactions per day from `GET /tra
 
 Every response's own `status` is `"SUCCESS"`. Amounts are in naira, not kobo (confirmed by the owner). Show money with at most 2 decimal places, and dates in Africa/Lagos time (helpers in `src/lib/format.js`).
 
-The GET routes, Add user, Suspend and Save settings are connected. Ticket status, Create admin and Delete are still switched off. What the owner told us about them:
-- `DELETE /users/:userId`: no body listed.
+The GET routes, Add user, Suspend, Delete and Save settings are connected. Ticket status and Create admin are still switched off. What the owner told us about them:
 - `PATCH /support-tickets/:ticketId/status`: takes `{ status }`, which is `OPEN`, `IN_PROGRESS`, `RESOLVED` or `CLOSED`.
 
 Responses contain private fields such as `password`. On the server, copy only the fields a screen needs into new objects; never pass a raw response to a Client Component.

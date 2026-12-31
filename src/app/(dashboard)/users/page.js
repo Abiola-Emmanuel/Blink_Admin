@@ -9,8 +9,8 @@ import { isRegularUser } from "@/lib/userChecks";
 
 export const metadata = { title: "Users" };
 
-// Seconds the hosting may let this page run. Suspend asks the backend twice, and
-// each may take the 60 in adminApi.js.
+// Seconds the hosting may let this page run. Suspend and Delete ask the backend
+// twice, and each may take the 60 in adminApi.js.
 export const maxDuration = 125;
 
 const TITLE = "All users";
@@ -61,6 +61,7 @@ function toRow(user) {
     email: text(user?.email) || "—",
     status: user?.isSuspended === true ? "Suspended" : "Active",
     canChange: isRegularUser(user) && Boolean(text(user._id)),
+    canDelete: Boolean(text(user?.email)), // the admin types it to confirm
   };
 }
 

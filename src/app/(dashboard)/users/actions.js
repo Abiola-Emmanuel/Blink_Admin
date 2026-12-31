@@ -4,7 +4,7 @@
 import { adminAction } from "@/lib/adminApi";
 import { toOutcome } from "@/lib/adminResult";
 import { readNewUser } from "@/lib/newUser";
-import { findChangeableUser, USER_GONE } from "@/lib/userChecks";
+import { findChangeableUser, isSameEmail, USER_GONE } from "@/lib/userChecks";
 
 export async function addUser(formData) {
   // Anyone can send a request here, so check again even though the form does too.
@@ -29,6 +29,17 @@ export async function setSuspended(userId, suspend) {
     return userOutcome(await adminAction("PATCH", path));
   }
   return { error: `This user is already ${suspend ? "suspended" : "active"}.` };
+}
+
+// `typedEmail` is what the admin typed to confirm. The page checks it too.
+export async function deleteUser(userId, typedEmail) {
+  const { user, error } = await findUser(userId);
+  if (error) return { error };
+
+  if (!isSameEmail(typedEmail, user.email)) {
+    return { error: "That isn't this user's email, so nothing was deleted." };
+  }
+  return userOutcome(await adminAction("DELETE", `/users/${encodeURIComponent(user._id)}`));
 }
 
 // Asks the backend again, because the browser's copy may be old or made up.
