@@ -1,52 +1,25 @@
-"use client";
-
-import { useState } from "react";
-import { Pressable } from "./animations";
-
 export const inputStyle =
   "min-h-11 w-full rounded-xl border border-field px-3.5 font-normal disabled:cursor-not-allowed disabled:bg-subtle max-desk:text-base";
 
-// A form that looks real but sends nothing yet.
-export default function SampleForm({ fields, submitLabel }) {
-  const [sent, setSent] = useState(false);
-
-  function handleSubmit(event) {
-    event.preventDefault(); // stay on the page and send nothing
-    setSent(true);
-  }
-
+// Shows a form that isn't connected yet. Nothing in it can be typed or pressed,
+// and `reason` below the button says why.
+export default function SampleForm({ fields, submitLabel, reason }) {
   return (
-    // method="post" keeps typed values (like passwords) out of the address bar
-    // if the button is pressed before the page has finished loading.
-    <form
-      method="post"
-      onSubmit={handleSubmit}
-      onChange={() => setSent(false)}
-      className="flex max-w-md flex-col gap-4"
-    >
+    <form className="flex max-w-md flex-col gap-4">
       {fields.map((field) => (
         <label key={field.name} className="flex flex-col gap-1.5 font-semibold">
           {field.label}
-          <input
-            type={field.type ?? "text"}
-            name={field.name}
-            autoComplete={field.type === "password" ? "new-password" : "off"}
-            required
-            className={inputStyle}
-          />
+          <input type={field.type ?? "text"} name={field.name} disabled className={inputStyle} />
         </label>
       ))}
-      <Pressable className="self-start">
-        <button
-          type="submit"
-          className="min-h-11 rounded-full bg-primary px-5 font-semibold text-surface"
-        >
-          {submitLabel}
-        </button>
-      </Pressable>
-      <p role="status" className="text-muted">
-        {sent ? "Nothing was sent: the API is not connected yet." : ""}
-      </p>
+      <button
+        type="submit"
+        disabled
+        className="min-h-11 cursor-not-allowed self-start rounded-full bg-primary px-5 font-semibold text-surface opacity-50"
+      >
+        {submitLabel}
+      </button>
+      <p className="text-muted">{reason}</p>
     </form>
   );
 }

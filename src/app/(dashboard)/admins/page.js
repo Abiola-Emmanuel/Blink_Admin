@@ -10,6 +10,7 @@ export default function AdminsPage() {
       <Card title="Create admin">
         <SampleForm
           submitLabel="Create admin"
+          reason="Creating admins isn't available yet."
           fields={[
             { name: "name", label: "Full name" },
             { name: "email", label: "Email", type: "email" },
