@@ -128,6 +128,7 @@ export default function SettingsForm({ settings }) {
           title="Save these changes?"
           confirmLabel="Save"
           busy={busy}
+          danger={asking.maintenanceMode === true}
           onConfirm={() => startTransition(() => submit(asking))}
           onCancel={() => setAsking(null)}
         >
@@ -143,6 +144,12 @@ export default function SettingsForm({ settings }) {
                 </li>
               ))}
           </ul>
+          {/* `asking` holds only changes, so true means it is being turned on. */}
+          {asking.maintenanceMode === true && (
+            <p className="font-semibold text-danger">
+              Turning on maintenance mode may stop people from using Blink until you turn it off.
+            </p>
+          )}
         </ConfirmDialog>
       )}
     </>

@@ -72,7 +72,7 @@ It has no daily figures, so the chart counts transactions per day from `GET /tra
 - Used: `commissionRate` (a percentage: 5 means 5%), `minimumPayout`, `maintenanceMode`, `updatedAt`.
 - Not used: `_id`, `__v`.
 
-`PATCH /settings` takes `commissionRate` (number), `minimumPayout` (number) and `maintenanceMode` (boolean), all optional. `src/components/SettingsForm.js` sends only what changed, after showing old → new. `src/lib/settings.js` checks the values in the browser and again on the server: commission 0 to 100, payout 0 or more with at most 2 decimals (our own limits; the backend's are unknown). A setting the backend didn't send stays locked.
+`PATCH /settings` takes `commissionRate` (number), `minimumPayout` (number) and `maintenanceMode` (boolean), all optional. `src/components/SettingsForm.js` sends only what changed, after showing old → new. Turning maintenance mode on also shows a warning and a red Save button; turning it off doesn't. `src/lib/settings.js` checks the values in the browser and again on the server: commission 0 to 100, payout 0 or more with at most 2 decimals (our own limits; the backend's are unknown). A setting the backend didn't send stays locked.
 
 Every response's own `status` is `"SUCCESS"`. Amounts are in naira, not kobo (confirmed by the owner). Show money with at most 2 decimal places, and dates in Africa/Lagos time (helpers in `src/lib/format.js`).
 
