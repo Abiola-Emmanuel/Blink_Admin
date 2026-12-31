@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Pressable } from "./animations";
 
-const inputStyle =
+export const inputStyle =
   "min-h-11 w-full rounded-xl border border-field px-3.5 font-normal disabled:cursor-not-allowed disabled:bg-subtle max-desk:text-base";
 
 // A form that looks real but sends nothing yet. With a `disabledReason`, nothing

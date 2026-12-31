@@ -31,9 +31,19 @@ Every admin route except `/auth` needs the header `Authorization: Bearer <token>
 
 For GET requests use `adminGet(path)` in `src/lib/adminApi.js` (server only). It adds the header and returns `{ data }`, or `{ error, status }` where error is `timeout`, `network`, `http` or `not-json`. Call it in a component inside `<Suspense>`, never inside try/catch. On an error show `LoadError`; while loading show `TableSkeleton`. `src/app/(dashboard)/users/page.js` is the example to follow.
 
+To change data, use `adminAction(method, path, body)` in the same file, only from a Server Action and never inside try/catch. `addUser` in `src/app/(dashboard)/users/actions.js` and `src/components/AddUserForm.js` are the example to follow:
+- The Server Action checks its input again, calls `adminAction`, and passes the result through `toOutcome(result, secret)` in `src/lib/adminResult.js`. That gives `{ success: true }` or `{ error }`, a sentence for the admin. `secret` is anything typed that must not come back in the backend's message, such as a password.
+- Success is a 2xx reply whose `status` is `"SUCCESS"` or missing (an empty reply is fine). For 400, 409 and 422 we show the backend's `message` if it is short; otherwise we use our own wording.
+- A timeout, a dropped connection, a 408, a 5xx or an unreadable reply may still have worked. Say "We couldn't confirm this. Check before trying again." and never retry automatically.
+- In the browser, call the action through `runAction(action, ...args)` in `src/lib/runAction.js`. It handles a dropped connection (`offline: true`: don't refresh then) and a logout in another tab (`leaving: true`).
+- In development only, a change that fails prints one terminal line starting `[admin change failed]` (`failureLine` in `src/lib/adminResult.js`): method, path without the user id, HTTP status, error kind, time taken and the backend's `message`, which is hidden if it contains the password or token. If the page says "We couldn't confirm this" and there is no such line, the browser never got an answer from our own server.
+- Block double submits, then call `router.refresh()` after the reply, also after an error unless it is `offline`.
+
 `GET /users` returns `{ status, users: [...] }`: everyone at once, no pages (confirmed by the owner). Fields of each user:
 - Used: `_id`, `firstName`, `lastName`, `email`, `isSuspended` (true means suspended).
 - Not used: `defaultGeoLocation` and `currentGeoLocation` (`type`, `coordinates`), `rating` (`count`, `average`), `accountSettings` (`showOnlineStatus`, `pushNotifications`, `emailNotifications`, `isPrivateProfile`), `bankDetails` (`isVerified`), `tierUpgrade` (`status`, `documents`), `interests`, `profilePicture`, `phone`, `emailVerificationStatus`, `phoneVerificationStatus`, `resetPasswordCode`, `resetPasswordExpires`, `communities`, `savedListings`, `password`, `badge`, `role`, `blockedUsers`, `createdAt`, `__v`, and sometimes `blinkTag` and `bio`.
+
+`POST /users` takes `firstName`, `lastName`, `email`, `phone` and `password`, all strings. It also accepts `role`, which defaults to `"USER"`: never send it or show it in the form. `readNewUser` in `src/lib/newUser.js` checks the form and copies only those five fields.
 
 `GET /overview` returns `{ status, stats }`. All used, on the Overview cards:
 - `stats.users`: `total`, `suspended`
@@ -49,7 +59,7 @@ It has no daily figures, so the chart counts transactions per day from `GET /tra
 - `buyer`, `seller` or `listing` may be missing if it was deleted: show "—".
 - Status values seen: `PENDING`. Colours are in `src/lib/transactions.js`; a status without one shows as plain text.
 
-`GET /support-tickets` returns `{ status, tickets: [...] }`. We show only how many there are (`src/components/SupportTickets.js`).
+`GET /support-tickets` returns `{ status, tickets: [...] }`. We show only how many there are (`src/components/SupportTickets.js`). The status values are `OPEN`, `IN_PROGRESS`, `RESOLVED` and `CLOSED` (confirmed by the owner).
 
 `GET /settings` returns `{ status, settings }`:
 - Used: `commissionRate` (a percentage: 5 means 5%), `minimumPayout`, `maintenanceMode`, `updatedAt`.
@@ -57,16 +67,22 @@ It has no daily figures, so the chart counts transactions per day from `GET /tra
 
 Every response's own `status` is `"SUCCESS"`. Amounts are in naira, not kobo (confirmed by the owner). Show money with at most 2 decimal places, and dates in Africa/Lagos time (helpers in `src/lib/format.js`).
 
-Only GET routes are connected. Saving settings, ticket status, Add user, Create admin, Suspend and Delete are still switched off.
+The GET routes and Add user are connected. Saving settings, ticket status, Create admin, Suspend and Delete are still switched off. What the owner told us about them:
+- `PATCH /users/:userId/suspend`: no body listed. It toggles: it suspends an active user and reactivates a suspended one.
+- `PATCH /settings`: `commissionRate` (number), `minimumPayout` (number) and `maintenanceMode` (boolean), all optional.
+- `DELETE /users/:userId`: no body listed.
+- `PATCH /support-tickets/:ticketId/status`: takes `{ status }`, which is `OPEN`, `IN_PROGRESS`, `RESOLVED` or `CLOSED`.
 
 Responses contain private fields such as `password`. On the server, copy only the fields a screen needs into new objects; never pass a raw response to a Client Component.
 
 In development only, Next.js's debugging data still sends the token and raw responses to the browser that opened the page. The production build does not (tested). So don't share dev-mode DevTools recordings, and don't host `next dev`. Don't set `reactDebugChannel: false`: it moves the same data into the HTML.
 
 Not yet known. Ask; do not guess:
-- The login error response, how long the token lasts, and the request bodies of the routes that change data.
+- The login error response, and exactly how long the token lasts. It is short-lived, so expect a 401 in the middle of a session.
+- The request body of `POST /admins`.
+- The success and error replies of the routes that change data, the password rules, the phone format, and whether deleting a user is permanent.
 - Whether `GET /transactions` comes in pages. We saw only 3 items and no page fields. If it does, the Overview chart, "Recent transactions" and the Transactions page would be incomplete.
-- The fields of a support ticket and its status values: the list was empty.
+- The ticket's own fields: the list was empty.
 - Any transaction status other than `PENDING`.
 
 ## Login protection
@@ -74,13 +90,14 @@ Not yet known. Ask; do not guess:
 - The cookie's name lives only in `src/lib/authCookie.js`. Import it; don't retype it.
 - Logout is `signOut` in `src/app/login/actions.js`, used by `src/components/LogoutButton.js`. It only deletes this browser's cookie: we know of no backend logout route, so the token itself stays valid until the backend expires it.
 - The cookie check is only the first gate. It proves a cookie exists, not that the token is valid: a fake or expired one passes. The backend must check the token on every request, and every Server Action must check for the cookie itself.
-- If the cookie is already gone (logged out in another tab), a dashboard Server Action fails in the browser with a general error, not a redirect. `LogoutButton.js` shows how to check for this.
+- If the cookie is already gone (logged out in another tab), a dashboard Server Action fails in the browser with a general error, not a redirect. `runAction` checks for this; `LogoutButton.js` uses it too.
 - A 401 from the backend must delete the cookie BEFORE going to `/login`. Otherwise `/login` sees the old cookie, goes to `/`, gets another 401, and loops forever.
   - While a page is rendering, cookies can't be deleted, so `adminGet` redirects to `/session-ended` (`src/app/session-ended/route.js`), which deletes the cookie and goes to `/login`. It does the same if the cookie is missing. Never `<Link>` to that address.
-  - In a Server Action: delete the cookie, then `redirect("/login")`.
+  - In a Server Action: delete the cookie, then `redirect("/login")`. `adminAction` does this, also if the cookie is missing.
   - Only a 401 logs the admin out. Other errors don't.
 
 ## How to work
 - One small piece at a time. Plan first, then wait for approval.
 - Explain what you changed in simple terms; I am learning.
 - Ask before deleting anything or calling an endpoint that changes data.
+- After a change, run `npm test`, `npm run lint` and `npm run build`. `npm test` runs `src/lib/lib.test.mjs` with Node's own test runner: it covers the plain functions in `src/lib` that check input and read replies, and never calls the backend.

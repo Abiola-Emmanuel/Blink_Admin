@@ -1,0 +1,58 @@
+// Run with: npm test
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { failureLine, toOutcome, UNCONFIRMED } from "./adminResult.js";
+import { readNewUser } from "./newUser.js";
+
+const http = (status, message) => ({ error: "http", status, message });
+
+test("success needs SUCCESS, or no status at all", () => {
+  assert.deepEqual(toOutcome({ data: { status: "SUCCESS" } }), { success: true });
+  assert.deepEqual(toOutcome({ data: null }), { success: true });
+  assert.ok(toOutcome({ data: { status: "FAILED" } }).error);
+});
+
+test("an unclear answer is never called a failure", () => {
+  const unclear = [{ error: "timeout" }, { error: "network" }, { error: "not-json", status: 200 }, http(500), http(408)];
+  for (const result of unclear) assert.equal(toOutcome(result).error, UNCONFIRMED);
+});
+
+test("the backend's message shows only when it is short, safe and expected", () => {
+  assert.equal(toOutcome(http(409, "Email already used")).error, "Email already used");
+  assert.notEqual(toOutcome(http(403, "Internal detail")).error, "Internal detail");
+  assert.doesNotMatch(toOutcome(http(400, "x".repeat(201))).error, /xxx/);
+  assert.doesNotMatch(toOutcome(http(400, "hunter2 is too weak"), "hunter2").error, /hunter2/);
+  assert.equal(typeof toOutcome(http(422, { a: 1 })).error, "string");
+});
+
+test("a new user is checked, tidied, and never has a role", () => {
+  const form = (changes) => {
+    const data = new FormData();
+    const fields = { firstName: " Ada ", lastName: "Obi", email: "ada@example.com", phone: "080", password: " p ", role: "ADMIN", ...changes };
+    for (const [name, value] of Object.entries(fields)) data.set(name, value);
+    return data;
+  };
+  assert.deepEqual(readNewUser(form()).user, {
+    firstName: "Ada", lastName: "Obi", email: "ada@example.com", phone: "080", password: " p ",
+  });
+  assert.ok(readNewUser(form({ phone: "  " })).error);
+  assert.ok(readNewUser(form({ email: "ada@" })).error);
+  assert.ok(readNewUser(new FormData()).error);
+});
+
+test("the terminal line says what failed, without secrets or ids", () => {
+  const line = (result, devMessage, path = "/users") =>
+    failureLine({ method: "POST", path, result, devMessage, seconds: 1.23, secrets: ["Hunter2 ", "TOKEN"] });
+
+  assert.equal(line({ data: { status: "SUCCESS" }, status: 200 }), null);
+  assert.equal(
+    line(http(500), "Mail\nfailed"),
+    '[admin change failed] POST /users | HTTP 500 | kind: http | 1.2s | message: "Mail\\nfailed"',
+  );
+  assert.match(line({ error: "timeout" }), /HTTP none \| kind: timeout/);
+  assert.match(line({ status: 200, data: { status: "FAILED", message: "No" } }), /HTTP 200 .*not SUCCESS.*"No"/);
+  assert.doesNotMatch(line(http(500), "bad hunter2!"), /hunter2/i);
+  assert.doesNotMatch(line(http(500), "bad TOKEN"), /bad/);
+  assert.doesNotMatch(line(http(500), "x".repeat(300)), /xxx/);
+  assert.match(line(http(404), undefined, "/users/abc123/suspend"), /POST \/users\/:userId\/suspend \|/);
+});

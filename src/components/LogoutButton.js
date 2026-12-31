@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { unstable_rethrow } from "next/navigation";
 import { signOut } from "@/app/login/actions";
+import { runAction } from "@/lib/runAction";
 import { Pressable } from "./animations";
 import { Icon } from "./links";
 
@@ -23,18 +23,8 @@ export default function LogoutButton({ look }) {
 
   // `failed` is true if the last try didn't work; `pending` is true while waiting.
   const [failed, submit, pending] = useActionState(async () => {
-    try {
-      await signOut();
-      return false;
-    } catch (error) {
-      unstable_rethrow(error); // the redirect to /login arrives here; let it through
-
-      if (await alreadyLoggedOut()) {
-        window.location.replace("/login");
-        return false;
-      }
-      return true;
-    }
+    const answer = await runAction(signOut);
+    return Boolean(answer?.error);
   }, false);
 
   return (
@@ -70,15 +60,4 @@ export default function LogoutButton({ look }) {
       </div>
     </form>
   );
-}
-
-// Logging out fails if another tab did it first, because the cookie is gone.
-// proxy.js only lets /login open without a redirect when there is no cookie.
-async function alreadyLoggedOut() {
-  try {
-    const response = await fetch("/login", { cache: "no-store" });
-    return response.ok && !response.redirected;
-  } catch {
-    return false; // no connection, so we can't tell
-  }
 }

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
+import AddUserForm from "@/components/AddUserForm";
 import DataTable from "@/components/DataTable";
 import LoadError from "@/components/LoadError";
-import SampleForm from "@/components/SampleForm";
 import TableSkeleton from "@/components/TableSkeleton";
 import { Card, PageHeader } from "@/components/ui";
 import { adminGet } from "@/lib/adminApi";
@@ -28,14 +28,7 @@ export default function UsersPage() {
         <UsersTable />
       </Suspense>
       <Card title="Add user" id="add-user">
-        <SampleForm
-          submitLabel="Add user"
-          fields={[
-            { name: "name", label: "Full name" },
-            { name: "email", label: "Email", type: "email" },
-            { name: "password", label: "Password", type: "password" },
-          ]}
-        />
+        <AddUserForm />
       </Card>
     </>
   );
