@@ -6,14 +6,14 @@ import { runAction } from "@/lib/runAction";
 import { Pressable } from "./animations";
 import { Icon } from "./links";
 
-// "header" is the white pill on desktop; "menu" sits on the blue mobile menu.
+// "sidebar" is a row in the sidebar; "menu" sits on the blue mobile menu.
 const looks = {
-  header: {
-    button: "rounded-full bg-surface px-[18px] py-3 text-nav hover:text-primary focus-visible:outline-primary",
-    message: "absolute top-full right-0 mt-1 whitespace-nowrap text-danger",
+  sidebar: {
+    button: "min-h-11 w-full gap-3 rounded-[14px] px-3.5 text-nav hover:text-primary focus-visible:outline-primary",
+    message: "px-3.5 text-danger",
   },
   menu: {
-    button: "min-h-12 w-full rounded-2xl bg-surface/12 px-4 text-lg text-surface focus-visible:outline-surface",
+    button: "min-h-12 w-full justify-center gap-2.5 rounded-2xl bg-surface/12 px-4 text-lg text-surface focus-visible:outline-surface",
     message: "mt-2 text-center text-surface",
   },
 };
@@ -31,13 +31,12 @@ export default function LogoutButton({ look }) {
     <form
       action={submit}
       onSubmit={(event) => pending && event.preventDefault()}
-      className="relative"
     >
       <Pressable>
         <button
           type="submit"
           aria-disabled={pending}
-          className={`flex items-center justify-center gap-2.5 font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 ${style.button}`}
+          className={`flex items-center font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 ${style.button}`}
         >
           {pending ? (
             <span
@@ -45,11 +44,9 @@ export default function LogoutButton({ look }) {
               className="size-4 animate-spin rounded-full border-2 border-current/35 border-t-current motion-reduce:animate-pulse"
             />
           ) : (
-            look === "menu" && (
-              <Icon>
-                <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />
-              </Icon>
-            )
+            <Icon>
+              <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />
+            </Icon>
           )}
           {pending ? "Logging out..." : "Log out"}
         </button>

@@ -1,6 +1,6 @@
-// The six pages and their icons, shared by the desktop menus and the mobile menu.
+// The six pages and their icons, shared by the sidebar and the mobile menu.
 
-export const mainLinks = [
+export const links = [
   {
     href: "/",
     label: "Overview",
@@ -21,9 +21,6 @@ export const mainLinks = [
     label: "Transactions",
     icon: <path d="M4 8h15l-4-4M20 16H5l4 4" />,
   },
-];
-
-export const moreLinks = [
   {
     href: "/support",
     label: "Support",

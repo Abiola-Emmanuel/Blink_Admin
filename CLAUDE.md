@@ -4,6 +4,7 @@ Admin dashboard for Blink, an existing app. The backend already exists; we build
 
 ## Design
 - Follow `design/blink-design.html` (approved design). Its names and figures are samples; never hardcode them.
+- One menu replaces the two in that file: from 1024px wide a single sidebar (`src/components/Sidebar.js`) and no top header, below that the mobile header and menu (`src/components/MobileMenu.js`). Both use the list in `src/components/links.js`.
 - Primary color: #0066CC. Font: Plus Jakarta Sans. Logo: `public/blink-logo.png`.
 
 ## API
