@@ -7,7 +7,7 @@ import { runAction } from "@/lib/runAction";
 import { hasEdits, readEdits, settingFields } from "@/lib/settings";
 import { Pressable } from "./animations";
 import ConfirmDialog from "./ConfirmDialog";
-import { inputStyle } from "./SampleForm";
+import { inputStyle } from "./ui";
 
 // `settings` has a value for each setting, or null if the backend didn't send it.
 // `updated` is when they were last saved, as text.

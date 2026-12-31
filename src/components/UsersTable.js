@@ -7,7 +7,7 @@ import { runAction } from "@/lib/runAction";
 import { isSameEmail } from "@/lib/userChecks";
 import ConfirmDialog from "./ConfirmDialog";
 import DataTable from "./DataTable";
-import { inputStyle } from "./SampleForm";
+import { inputStyle } from "./ui";
 
 const words = {
   suspend: { label: "Suspend", done: "suspended" },

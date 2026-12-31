@@ -6,7 +6,7 @@ import { addUser } from "@/app/(dashboard)/users/actions";
 import { runAction } from "@/lib/runAction";
 import { Pressable } from "./animations";
 import Dialog, { dialogButton } from "./Dialog";
-import { inputStyle } from "./SampleForm";
+import { inputStyle } from "./ui";
 
 const fields = [
   { name: "firstName", label: "First name" },

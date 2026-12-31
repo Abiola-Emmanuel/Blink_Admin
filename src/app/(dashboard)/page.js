@@ -49,7 +49,7 @@ export default function OverviewPage() {
           </Suspense>
         </div>
         <div className="grid min-w-0 flex-[1_1_260px] grid-cols-1">
-          <SupportTickets />
+          <SupportTickets small />
         </div>
       </div>
 

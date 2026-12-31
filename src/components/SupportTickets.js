@@ -1,29 +1,32 @@
 import { Suspense } from "react";
 import LoadError from "./LoadError";
-import { Card } from "./ui";
+import { Card, EmptyState } from "./ui";
 import { adminGet } from "@/lib/adminApi";
 import { count } from "@/lib/format";
 
 const TITLE = "Support tickets";
 
 // Loads the tickets by itself, so the page around it shows at once.
-export default function SupportTickets() {
+// `small` is for the Overview card.
+export default function SupportTickets({ small = false }) {
   return (
     <Suspense fallback={<Loading />}>
-      <Tickets />
+      <Tickets small={small} />
     </Suspense>
   );
 }
 
-async function Tickets() {
+async function Tickets({ small }) {
   const { data } = await adminGet("/support-tickets");
   if (!Array.isArray(data?.tickets)) return <LoadError title={TITLE} what="the support tickets" />;
 
   const total = data.tickets.length;
   if (total === 0) {
     return (
-      <Card title={TITLE}>
-        <p className="text-muted">No support tickets yet.</p>
+      <Card title={small ? TITLE : undefined}>
+        <EmptyState page="/support" title="No support tickets yet" small={small}>
+          When a customer asks for help, their ticket will show up here.
+        </EmptyState>
       </Card>
     );
   }

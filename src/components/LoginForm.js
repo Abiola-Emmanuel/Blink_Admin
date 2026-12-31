@@ -8,7 +8,7 @@ import { HiOutlineEye, HiOutlineEyeSlash } from "react-icons/hi2";
 import { signIn } from "@/app/login/actions";
 import { FadeUp, Pressable } from "./animations";
 
-// The SampleForm input style, plus a focus ring that is always there but
+// The input style from ui.js, plus a focus ring that is always there but
 // see-through, so only its colour has to fade in.
 const inputStyle =
   "min-h-12 w-full rounded-xl border border-field bg-surface px-3.5 text-base font-normal desk:text-[15px] " +

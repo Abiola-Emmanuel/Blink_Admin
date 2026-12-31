@@ -44,12 +44,16 @@ export const links = [
   },
 ];
 
-export function Icon({ children }) {
+export function pageIcon(href) {
+  return links.find((link) => link.href === href).icon;
+}
+
+export function Icon({ size = 20, children }) {
   return (
     <svg
       aria-hidden="true"
-      width="20"
-      height="20"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
