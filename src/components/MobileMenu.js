@@ -6,12 +6,10 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, stagger, useReducedMotion } from "motion/react";
 import { HiOutlineBars3, HiOutlineXMark } from "react-icons/hi2";
 import LogoutButton from "./LogoutButton";
-import { Icon, mainLinks, moreLinks } from "./links";
+import { Icon, links } from "./links";
 
-const links = [...mainLinks, ...moreLinks];
-
-// Screens 769px and wider use the desktop menus (see --breakpoint-desk).
-const desktopQuery = "(min-width: 769px)";
+// Wider screens use the sidebar. 64rem (1024px) is Tailwind's lg, as in Sidebar.js.
+const desktopQuery = "(min-width: 64rem)";
 
 // The circle that opens: how it looks when `open` and `closed`.
 function menuVariants(circle, reduced) {
@@ -99,7 +97,7 @@ export default function MobileMenu() {
   }, [open]);
 
   return (
-    <div className="desk:hidden">
+    <div className="lg:hidden">
       <button
         ref={button}
         type="button"

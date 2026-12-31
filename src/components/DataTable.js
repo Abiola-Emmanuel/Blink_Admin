@@ -23,7 +23,7 @@ function money(value) {
   return value == null ? "—" : naira(value);
 }
 
-function Cell({ column, row }) {
+function Cell({ column, row, onUserAction }) {
   const value = row[column.key];
 
   if (column.type === "money") return money(value);
@@ -34,20 +34,34 @@ function Cell({ column, row }) {
     return color ? <span className={color}>● {value}</span> : value;
   }
 
-  // The controls below are switched off until the API is connected.
   if (column.type === "userActions") {
+    if (!row.canChange) return <span className="text-muted">Can&apos;t be changed</span>;
+
+    const action = row.status === "Suspended" ? "unsuspend" : "suspend";
     return (
       <div className="flex gap-2">
-        <button type="button" disabled className={smallControl}>
-          {row.status === "Suspended" ? "Unsuspend" : "Suspend"}
+        <button
+          type="button"
+          onClick={() => onUserAction(action, row)}
+          aria-label={`${action === "suspend" ? "Suspend" : "Unsuspend"} ${row.name}`}
+          className={smallControl}
+        >
+          {action === "suspend" ? "Suspend" : "Unsuspend"}
         </button>
-        <button type="button" disabled className={`${smallControl} text-danger`}>
+        <button
+          type="button"
+          disabled={!row.canDelete}
+          onClick={() => onUserAction("delete", row)}
+          aria-label={`Delete ${row.name}`}
+          className={`${smallControl} text-danger`}
+        >
           Delete
         </button>
       </div>
     );
   }
 
+  // Switched off until the API is connected.
   if (column.type === "ticketStatus") {
     return (
       <select
@@ -81,13 +95,15 @@ function visibleText(row, columns) {
 }
 
 // A card with a table inside and, if `searchable`, a box that filters the rows.
-// `emptyMessage` shows when there are no rows at all.
+// `emptyMessage` shows when there are no rows at all. A "userActions" column
+// calls `onUserAction(action, row)` when one of its buttons is pressed.
 export default function DataTable({
   title,
   columns,
   rows,
   searchable = false,
   emptyMessage = "Nothing found.",
+  onUserAction,
 }) {
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
@@ -149,7 +165,7 @@ export default function DataTable({
                     <div
                       className={`min-w-0 wrap-anywhere max-desk:text-right ${column.wrap ? "desk:min-w-40 desk:whitespace-normal" : ""}`}
                     >
-                      <Cell column={column} row={row} />
+                      <Cell column={column} row={row} onUserAction={onUserAction} />
                     </div>
                   </td>
                 ))}

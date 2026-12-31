@@ -35,7 +35,7 @@ const lagosFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Africa/Lagos",
 });
 
-// "2025-12-24T14:05:00.000Z" -> "24 Dec 2025, 3:05 pm"
+// "2025-12-24T14:05:00.000Z" -> "24 Dec 2025, 03:05 pm"
 export function lagosDate(value) {
   const date = new Date(text(value)); // missing or broken text gives an invalid date
   return Number.isNaN(date.getTime()) ? "—" : lagosFormat.format(date);

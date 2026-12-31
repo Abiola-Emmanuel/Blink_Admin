@@ -4,7 +4,7 @@ import LoadError from "@/components/LoadError";
 import TableSkeleton from "@/components/TableSkeleton";
 import { PageHeader } from "@/components/ui";
 import { adminGet } from "@/lib/adminApi";
-import { toTransactionRows } from "@/lib/transactions";
+import { toTransactionRows, transactionColumns as columns } from "@/lib/transactions";
 
 export const metadata = { title: "Transactions" };
 
@@ -12,18 +12,6 @@ export const metadata = { title: "Transactions" };
 export const maxDuration = 65;
 
 const TITLE = "All transactions";
-// PENDING is the only status we have seen. Others show in a neutral colour
-// until we know what they mean; add their colours here.
-const colors = { Pending: "text-warning" };
-const columns = [
-  { key: "reference", label: "Reference" },
-  { key: "item", label: "Item", wrap: true },
-  { key: "buyer", label: "Buyer" },
-  { key: "seller", label: "Seller" },
-  { key: "amount", label: "Amount", type: "money" },
-  { key: "status", label: "Status", type: "status", colors },
-  { key: "date", label: "Date" },
-];
 
 export default function TransactionsPage() {
   return (

@@ -1,6 +1,6 @@
-// The six pages and their icons, shared by the desktop menus and the mobile menu.
+// The pages and their icons, shared by the sidebar and the mobile menu.
 
-export const mainLinks = [
+export const links = [
   {
     href: "/",
     label: "Overview",
@@ -21,18 +21,10 @@ export const mainLinks = [
     label: "Transactions",
     icon: <path d="M4 8h15l-4-4M20 16H5l4 4" />,
   },
-];
-
-export const moreLinks = [
   {
     href: "/support",
     label: "Support",
     icon: <path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z" />,
-  },
-  {
-    href: "/admins",
-    label: "Admins",
-    icon: <path d="M12 3l8 3v5c0 5-3.500 8-8 10-4.500-2-8-5-8-10V6z" />,
   },
   {
     href: "/settings",
@@ -47,12 +39,16 @@ export const moreLinks = [
   },
 ];
 
-export function Icon({ children }) {
+export function pageIcon(href) {
+  return links.find((link) => link.href === href).icon;
+}
+
+export function Icon({ size = 20, children }) {
   return (
     <svg
       aria-hidden="true"
-      width="20"
-      height="20"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
