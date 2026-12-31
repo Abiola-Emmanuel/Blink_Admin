@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { failureLine, toOutcome, UNCONFIRMED } from "./adminResult.js";
 import { readNewUser } from "./newUser.js";
+import { checkSettings, readEdits } from "./settings.js";
 import { findChangeableUser, USER_GONE } from "./userChecks.js";
 
 const http = (status, message) => ({ error: "http", status, message });
@@ -66,4 +67,20 @@ test("only a user who still exists and has the role USER can be changed", () => 
   for (const id of ["2", "3", "4"]) assert.match(find(id).error, /Only regular users/);
   for (const id of ["9", "", undefined, { _id: "1" }]) assert.equal(find(id).error, USER_GONE);
   assert.match(findChangeableUser({ error: "timeout" }, "1").error, /nothing was changed/);
+});
+
+test("only settings that changed are sent, and only good values", () => {
+  const now = { commissionRate: 5, minimumPayout: 1000.5, maintenanceMode: false };
+  const changes = (edits) => readEdits(edits, now).changes;
+
+  assert.deepEqual(changes({ commissionRate: "7.5", minimumPayout: "1000.50" }), { commissionRate: 7.5 });
+  assert.deepEqual(changes({ minimumPayout: "0", maintenanceMode: true }), { minimumPayout: 0, maintenanceMode: true });
+  assert.match(readEdits({ commissionRate: "5" }, now).error, /Nothing has changed/);
+  for (const bad of ["", " ", "abc", "-1", "101"]) assert.match(readEdits({ commissionRate: bad }, now).error, /0 to 100/);
+  for (const bad of ["", "-1", "1.005"]) assert.match(readEdits({ minimumPayout: bad }, now).error, /minimum payout/);
+
+  assert.deepEqual(checkSettings({ minimumPayout: 0.29, _id: "x" }).changes, { minimumPayout: 0.29 });
+  for (const bad of [null, "text", {}, { commissionRate: "5" }, { maintenanceMode: "yes" }, { minimumPayout: null }]) {
+    assert.ok(checkSettings(bad).error);
+  }
 });

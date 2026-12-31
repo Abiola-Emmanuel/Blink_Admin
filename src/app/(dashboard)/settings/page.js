@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import LoadError from "@/components/LoadError";
-import SampleForm from "@/components/SampleForm";
+import SettingsForm from "@/components/SettingsForm";
 import { Card, PageHeader } from "@/components/ui";
 import { adminGet } from "@/lib/adminApi";
 import { lagosDate } from "@/lib/format";
@@ -34,37 +34,25 @@ async function PlatformSettings() {
   return (
     <Card title={TITLE}>
       <p className="mb-4 text-muted">Last updated: {lagosDate(settings.updatedAt)}</p>
-      <SampleForm
-        submitLabel="Save changes"
-        disabledReason="Saving isn't switched on yet."
-        fields={[
-          numberField("commissionRate", "Commission rate (%)", settings.commissionRate),
-          numberField("minimumPayout", "Minimum payout (₦)", twoDecimals(settings.minimumPayout)),
-          switchField("maintenanceMode", "Maintenance mode", settings.maintenanceMode),
-        ]}
+      <SettingsForm
+        settings={{
+          commissionRate: numberOrNull(settings.commissionRate),
+          minimumPayout: twoDecimals(numberOrNull(settings.minimumPayout)),
+          maintenanceMode:
+            typeof settings.maintenanceMode === "boolean" ? settings.maintenanceMode : null,
+        }}
       />
     </Card>
   );
 }
 
-function numberField(name, label, value) {
-  if (!Number.isFinite(value)) return missingField(name, label);
-  return { name, label, type: "number", step: "any", defaultValue: value };
+function numberOrNull(value) {
+  return Number.isFinite(value) ? value : null;
 }
 
 // Money shows at most 2 decimal places. The commission rate is shown exactly.
 function twoDecimals(value) {
-  return Number.isFinite(value) ? Number(value.toFixed(2)) : value;
-}
-
-function switchField(name, label, value) {
-  // An empty checkbox would wrongly say "off", so a missing value isn't one.
-  if (typeof value !== "boolean") return missingField(name, label);
-  return { name, label, type: "checkbox", defaultValue: value };
-}
-
-function missingField(name, label) {
-  return { name, label, defaultValue: "Not available" };
+  return value === null ? null : Number(value.toFixed(2));
 }
 
 function Loading() {

@@ -71,10 +71,11 @@ It has no daily figures, so the chart counts transactions per day from `GET /tra
 - Used: `commissionRate` (a percentage: 5 means 5%), `minimumPayout`, `maintenanceMode`, `updatedAt`.
 - Not used: `_id`, `__v`.
 
+`PATCH /settings` takes `commissionRate` (number), `minimumPayout` (number) and `maintenanceMode` (boolean), all optional. `src/components/SettingsForm.js` sends only what changed, after showing old → new. `src/lib/settings.js` checks the values in the browser and again on the server: commission 0 to 100, payout 0 or more with at most 2 decimals (our own limits; the backend's are unknown). A setting the backend didn't send stays locked.
+
 Every response's own `status` is `"SUCCESS"`. Amounts are in naira, not kobo (confirmed by the owner). Show money with at most 2 decimal places, and dates in Africa/Lagos time (helpers in `src/lib/format.js`).
 
-The GET routes, Add user and Suspend are connected. Saving settings, ticket status, Create admin and Delete are still switched off. What the owner told us about them:
-- `PATCH /settings`: `commissionRate` (number), `minimumPayout` (number) and `maintenanceMode` (boolean), all optional.
+The GET routes, Add user, Suspend and Save settings are connected. Ticket status, Create admin and Delete are still switched off. What the owner told us about them:
 - `DELETE /users/:userId`: no body listed.
 - `PATCH /support-tickets/:ticketId/status`: takes `{ status }`, which is `OPEN`, `IN_PROGRESS`, `RESOLVED` or `CLOSED`.
 
