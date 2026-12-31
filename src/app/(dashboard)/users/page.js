@@ -1,9 +1,8 @@
 import { Suspense } from "react";
-import AddUserForm from "@/components/AddUserForm";
+import AddUser from "@/components/AddUser";
 import LoadError from "@/components/LoadError";
 import TableSkeleton from "@/components/TableSkeleton";
 import UsersTable from "@/components/UsersTable";
-import { Card, PageHeader } from "@/components/ui";
 import { adminGet } from "@/lib/adminApi";
 import { isRegularUser } from "@/lib/userChecks";
 
@@ -24,14 +23,11 @@ const columns = [
 export default function UsersPage() {
   return (
     <>
-      <PageHeader title="Users" subtitle="Everyone with a Blink account." />
+      <AddUser />
       {/* The rest of the page shows at once; the skeleton holds the table's place. */}
       <Suspense fallback={<TableSkeleton title={TITLE} columns={columns} />}>
         <Users />
       </Suspense>
-      <Card title="Add user" id="add-user">
-        <AddUserForm />
-      </Card>
     </>
   );
 }

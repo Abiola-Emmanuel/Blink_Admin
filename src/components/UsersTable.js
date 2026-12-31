@@ -55,8 +55,8 @@ export default function UsersTable(props) {
       {/* Stays in view in a long table. Both lines are always here, so screen
           readers read a new message out. */}
       <div className="sticky top-3 z-10 font-medium wrap-anywhere">
-        <p role="status" className={`${message} text-success`}>{!busy && result.done}</p>
-        <p role="alert" className={`${message} text-danger`}>{!busy && result.error}</p>
+        <p role="status" className={`${message} not-empty:mb-3 text-success`}>{!busy && result.done}</p>
+        <p role="alert" className={`${message} not-empty:mb-3 text-danger`}>{!busy && result.error}</p>
       </div>
       <DataTable {...props} onUserAction={ask} />
       {asking && (
@@ -96,4 +96,4 @@ export default function UsersTable(props) {
   );
 }
 
-const message = "not-empty:mb-3 not-empty:rounded-xl not-empty:border not-empty:border-line not-empty:bg-surface not-empty:px-4 not-empty:py-3";
+export const message = "not-empty:rounded-xl not-empty:border not-empty:border-line not-empty:bg-surface not-empty:px-4 not-empty:py-3";

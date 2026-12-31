@@ -32,7 +32,7 @@ Every admin route except `/auth` needs the header `Authorization: Bearer <token>
 
 For GET requests use `adminGet(path)` in `src/lib/adminApi.js` (server only). It adds the header and returns `{ data }`, or `{ error, status }` where error is `timeout`, `network`, `http` or `not-json`. Call it in a component inside `<Suspense>`, never inside try/catch. On an error show `LoadError`; while loading show `TableSkeleton`. `src/app/(dashboard)/users/page.js` is the example to follow.
 
-To change data, use `adminAction(method, path, body)` in the same file, only from a Server Action and never inside try/catch. `addUser` in `src/app/(dashboard)/users/actions.js` and `src/components/AddUserForm.js` are the example to follow:
+To change data, use `adminAction(method, path, body)` in the same file, only from a Server Action and never inside try/catch. `addUser` in `src/app/(dashboard)/users/actions.js` with `src/components/AddUser.js` and `AddUserForm.js` (its dialog) are the example to follow:
 - The Server Action checks its input again, calls `adminAction`, and passes the result through `toOutcome(result, secret)` in `src/lib/adminResult.js`. That gives `{ success: true }` or `{ error }`, a sentence for the admin. `secret` is anything typed that must not come back in the backend's message, such as a password.
 - Success is a 2xx reply whose `status` is `"SUCCESS"` or missing (an empty reply is fine). For 400, 409 and 422 we show the backend's `message` if it is short; otherwise we use our own wording.
 - A timeout, a dropped connection, a 408, a 5xx or an unreadable reply may still have worked. Say "We couldn't confirm this. Check before trying again." and never retry automatically.
@@ -49,7 +49,7 @@ Changing a user (`src/components/UsersTable.js`, `setSuspended` and `deleteUser`
 - If that check fails, nothing is sent. If the user is gone, or the backend answers 404, say the user no longer exists.
 - `PATCH /users/:userId/suspend` has no body and toggles, so send it only if the user isn't already in the state the admin asked for. Another admin could still change the user in the moment between the check and the request; only a backend change can fix that.
 - `DELETE /users/:userId` has no body. The admin types the user's email to confirm, and the server compares it with the fresh one (`isSameEmail`). A user without an email can't be deleted here.
-- Ask first with `src/components/ConfirmDialog.js`. It holds its own `<form>`, so never put it inside another one.
+- Ask first with `src/components/ConfirmDialog.js`. It holds its own `<form>`, so never put it inside another one. It and Add user share `src/components/Dialog.js`.
 
 `POST /users` takes `firstName`, `lastName`, `email`, `phone` and `password`, all strings. It also accepts `role`, which defaults to `"USER"`: never send it or show it in the form. `readNewUser` in `src/lib/newUser.js` checks the form and copies only those five fields.
 
